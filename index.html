@@ -370,6 +370,7 @@ const money = n => Math.round(n || 0).toLocaleString('vi-VN') + ' ₫';
 const num = n => Number(n || 0).toLocaleString('vi-VN');
 const today = () => new Date().toLocaleDateString('en-CA');
 const fmtDate = s => s ? s.split('-').reverse().join('/') : '';
+const fmtGioNhap = t => t ? new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
 const parseVal = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0;
 const parseMoney = id => parseVal($(id).value);
 const fmtMoney = n => n ? Math.round(n).toLocaleString('vi-VN') : '0';
@@ -837,6 +838,7 @@ $('f').addEventListener('submit', e => {
   const old = editingRowId ? rows.find(x => x.id === editingRowId) : null;
   const id = editingRowId || newId();
   const r = { dathu: 0, ...(old || {}), id, ngay: v.ngay, kh: v.kh, mh: v.mh, dvt: v.dvt, sl: v.sl, dg: v.dg, cpgc: vtDraft.length ? vtTotal(vtDraft) : v.cpgc, vattu: vtDraft.slice() };
+  if (!old) r.taoLuc = Date.now(); // giờ nhập đơn, giữ nguyên khi sửa
   if (editingRowId) rows = rows.map(x => x.id === id ? r : x);
   else rows.push(r);
   resetForm();
@@ -1554,7 +1556,7 @@ function render() {
       const cls = no > 0 ? 'neg' : 'pos';
       const delLabel = pendingDel === r.id ? 'Bấm lại để xóa' : 'Xóa';
       return `<tr>
-        <td>${fmtDate(r.ngay)}</td>
+        <td>${fmtDate(r.ngay)}${r.taoLuc ? `<div style="font-size:11px;opacity:.65;white-space:nowrap">${fmtGioNhap(r.taoLuc)}</div>` : ''}</td>
         <td>${esc(r.kh)}</td>
         <td>${esc(r.mh)}</td>
         <td>${esc(r.dvt)}</td>
